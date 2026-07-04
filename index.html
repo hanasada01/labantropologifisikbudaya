@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Maya Antropologi - SMAN 1 Sukasada</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* 16:9 Aspect Ratio Container */
+        .app-container {
+            aspect-ratio: 16 / 9;
+            width: 100%;
+            max-width: 177.78vh; /* 16/9 of viewport height */
+            max-height: 100vh;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* Hide scrollbars but allow internal scrolling inside modal/tab boxes if needed */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(30, 41, 59, 0.5);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.3);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.5);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center">
+
+    <!-- Main Wrapper -->
+    <div class="app-container bg-slate-950 flex flex-col justify-between overflow-hidden shadow-2xl border border-slate-800">
+        
+        <!-- ================= HEADER BAR ================= -->
+        <header class="bg-slate-900/90 border-b border-slate-800 px-6 py-3 flex justify-between items-center z-10">
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-600 p-2 rounded-lg text-white shadow-lg shadow-emerald-900/30">
+                    <i data-lucide="microscope" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight text-emerald-400">LAB MAYA ANTROPOLOGI</h1>
+                    <p class="text-xs text-slate-400">Fase F • SMA Negeri 1 Sukasada</p>
+                </div>
+            </div>
+
+            <!-- Student Identity Badge (If Logged In) -->
+            <div id="student-badge" class="hidden flex items-center space-x-3 bg-slate-800/80 px-4 py-1.5 rounded-full border border-slate-700 text-sm">
+                <i data-lucide="user" class="w-4 h-4 text-emerald-400"></i>
+                <span class="font-medium text-slate-200" id="badge-name">-</span>
+                <span class="text-slate-500">|</span>
+                <span class="text-emerald-400 font-semibold" id="badge-class">-</span>
+                <span class="text-slate-500">|</span>
+                <span class="text-slate-300" id="badge-absen">Absen: -</span>
+                <button onclick="keluarSesi()" class="text-red-400 hover:text-red-300 ml-2 transition-colors" title="Ganti Profil">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="flex items-center space-x-2">
+                <button onclick="toggleMute()" id="btn-sound" class="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300 transition-colors" title="Suara Efek">
+                    <i data-lucide="volume-2" class="w-5 h-5" id="sound-icon"></i>
+                </button>
+                <button onclick="resetApp()" class="px-4 py-2 bg-rose-600/20 hover:bg-rose-600 border border-rose-500/30 hover:border-rose-500 text-rose-300 hover:text-white rounded-lg text-sm font-semibold transition-all flex items-center space-x-2">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>Reset Lab</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ================= MAIN WORKSPACE ================= -->
+        <main class="flex-1 relative flex overflow-hidden">
+            
+            <!-- 1. AUTH / LOGIN SCREEN (INITIAL STATE) -->
+            <div id="auth-screen" class="absolute inset-0 bg-slate-950/95 flex items-center justify-center z-20">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
+                    
+                    <div class="text-center mb-6">
+                        <div class="inline-block bg-emerald-500/10 text-emerald-400 p-3 rounded-2xl mb-3">
+                            <i data-lucide="graduation-cap" class="w-10 h-10"></i>
+                        </div>
+                        <h2 class="text-2xl font-extrabold text-white">Selamat Datang di Lab Maya</h2>
+                        <p class="text-sm text-slate-400 mt-1">Silakan isi identitas diri untuk memulai eksperimen</p>
+                    </div>
+
+                    <form id="auth-form" onsubmit="masukSesi(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Nama Lengkap</label>
+                            <input type="text" id="input-name" required placeholder="Masukkan nama lengkap Anda..." 
+                                class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Kelas</label>
+                                <select id="input-class" required 
+                                    class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all">
+                                    <option value="" disabled selected>Pilih Kelas</option>
+                                    <option value="XI A">XI A</option>
+                                    <option value="XI B">XI B</option>
+                                    <option value="XI C">XI C</option>
+                                    <option value="XI D">XI D</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Nomor Absen</label>
+                                <input type="number" id="input-absen" min="1" max="50" required placeholder="Contoh: 12" 
+                                    class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30 transform hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center space-x-2">
+                            <span>Mulai Eksperimen</span>
+                            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-6 text-xs text-slate-500">
+                        SMA Negeri 1 Sukasada &bull; Laboratorium Antropologi Digital
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. MAIN WORKSPACE CONTENT (TABBED) -->
+            <div class="flex-1 flex flex-col h-full bg-slate-950">
+                
+                <!-- Tab Panel Container -->
+                <div class="flex-1 p-6 overflow-hidden">
+                    
+                    <!-- TAB 1: TEORI -->
+                    <div id="tab-teori" class="tab-content h-full grid grid-cols-2 gap-6 overflow-hidden">
+                        <!-- Left: Physical Anthropology -->
+                        <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between overflow-hidden">
+                            <div class="overflow-y-auto custom-scrollbar flex-1 pr-2">
+                                <div class="flex items-center space-x-3 mb-4">
+                                    <div class="p-2.5 bg-sky-500/10 text-sky-400 rounded-xl">
+                                        <i data-lucide="dna" class="w-6 h-6"></i>
+                                    </div>
+                                    <h3 class="text-xl font-bold text-sky-400">Antropologi Fisik</h3>
+                                </div>
+                                <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                                    Antropologi fisik (atau antropologi ragawi) berfokus pada pemahaman evolusi, variasi biologis, dan adaptasi fisik manusia sepanjang waktu. Ilmu ini menggunakan pendekatan ilmu alam untuk memetakan bagaimana tubuh manusia berkembang secara genetis, morfologis, dan osteologis.
+                                </p>
+                                <div class="space-y-3">
+                                    <div class="bg-slate-800/40 p-3 rounded-xl border border-slate-700/50">
+                                        <h4 class="text-sm font-semibold text-white flex items-center space-x-2">
+                                            <span class="w-1.5 h-1.5 bg-sky-400 rounded-full"></span>
+                                            <span>Paleoantropologi</span>
+                                        </h4>
+                                        <p class="text-xs text-slate-400 mt-1">Studi tentang fosil manusia purba dan sejarah evolusi fisik hominid dari masa ke masa.</p>
+                                    </div>
+                                    <div class="bg-slate-800/40 p-3 rounded-xl border border-slate-700/50">
+                                        <h4 class="text-sm font-semibold text-white flex items-center space-x-2">
+                                            <span class="w-1.5 h-1.5 bg-sky-400 rounded-full"></span>
+                                            <span>Somatologi</span>
+                                        </h4>
+                                        <p class="text-xs text-slate-400 mt-1">Studi mengenai variasi rasial, fisik, morfologi tubuh, dan genetika manusia modern yang hidup saat ini.</p>
+                                    </div>
+                                    <div class="bg-slate-800/40 p-3 rounded-xl border border-slate-700/50">
+                                        <h4 class="text-sm font-semibold text-white flex items-center space-x-2">
+                                            <span class="w-1.5 h-1.5 bg-sky-400 rounded-full"></span>
+                                            <span>Primatologi & Bio-Antropologi</span>
+                                        </h4>
+                                        <p class="text-xs text-slate-400 mt-1">Mempelajari kerabat terdekat non-manusia (primata) serta biologi manusia dalam konteks lingkungan.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-slate-800/80 flex justify-between items-center text-xs text-sky-400/80">
+                                <span>Fokus: Biologi, Fosil, Morfologi, Genetik</span>
+                                <i data-lucide="info" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+
+                        <!-- Right: Cultural Anthropology -->
+                        <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between overflow-hidden">
+                            <div class="overflow-y-auto custom-scrollbar flex-1 pr-2">
+                                <div class="flex items-center space-x-3 mb-4">
+                                    <div class="p-2.5 bg-amber-500/10 text-amber-400 rounded-xl">
+                                        <i data-lucide="users" class="w-6 h-6"></i>
+                                    </div>
+                                    <h3 class="text-xl font-bold text-amber-400">Antropologi Budaya</h3>
+                                </div>
+                                <p class="text-slate-300 text-sm leading-relaxed mb-4">
+                                    Antropologi budaya mengeksplorasi bagaimana manusia menciptakan, membagikan, dan memaknai dunia di sekitar mereka melalui sistem simbol, tradisi, bahasa, norma, dan organisasi sosial. Kebudayaan dipelajari sebagai produk adaptasi non-biologis yang dinamis.
+                                </p>
+                                <div class="space-y-3">
+                                    <div class="bg-slate-800/40 p-3 rounded-xl border border-slate-700/50">
+                                        <h4 class="text-sm font-semibold text-white flex items-center space-x-2">
+                                            <span class="w-1.5 h-1.5 bg-amber-400 rounded-full"></span>
+                                            <span>Arkeologi (Prasejarah)</span>
+                                        </h4>
+                                        <p class="text-xs text-slate-400 mt-1">Rekonstruksi kehidupan masa lampau melalui peninggalan artefak materi dan kebudayaan fisik yang tersisa.</p>
+                                    </div>
+                                    <div class="bg-slate-800/40 p-3 rounded-xl border border-slate-700/50">
+                                        <h4 class="text-sm font-semibold text-white flex items-center space-x-2">
+                                            <span class="w-1.5 h-1.5 bg-amber-400 rounded-full"></span>
+                                            <span>Etnologi & Etnografi</span>
+                                        </h4>
+                                        <p class="text-xs text-slate-400 mt-1">Studi mendalam secara komparatif mengenai adat istiadat, struktur sosial, dan dinamika kebudayaan suku bangsa.</p>
+                                    </div>
+                                    <div class="bg-slate-800/40 p-3 rounded-xl border border-slate-700/50">
+                                        <h4 class="text-sm font-semibold text-white flex items-center space-x-2">
+                                            <span class="w-1.5 h-1.5 bg-amber-400 rounded-full"></span>
+                                            <span>Antropologi Linguistik</span>
+                                        </h4>
+                                        <p class="text-xs text-slate-400 mt-1">Studi tentang asal-usul bahasa, struktur bahasa, serta bagaimana bahasa memengaruhi cara berpikir dan kebudayaan.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4 pt-4 border-t border-slate-800/80 flex justify-between items-center text-xs text-amber-400/80">
+                                <span>Fokus: Sistem Simbol, Tradisi, Bahasa, Religi</span>
+                                <i data-lucide="info" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- TAB 2: PROSEDUR -->
+                    <div id="tab-prosedur" class="tab-content h-full hidden overflow-hidden">
+                        <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-8 h-full flex flex-col justify-between overflow-y-auto custom-scrollbar">
+                            <div>
+                                <h3 class="text-2xl font-bold text-emerald-400 mb-6 flex items-center space-x-3">
+                                    <i data-lucide="clipboard-list" class="w-7 h-7"></i>
+                                    <span>Panduan Langkah Kerja Laboratorium</span>
+                                </h3>
+                                
+                                <div class="grid grid-cols-3 gap-6">
+                                    <!-- Langkah 1 -->
+                                    <div class="bg-slate-850 border border-slate-800 p-5 rounded-xl relative">
+                                        <div class="absolute -top-4 -left-3 bg-emerald-500 text-slate-950 font-black w-8 h-8 rounded-lg flex items-center justify-center text-lg shadow-lg">1</div>
+                                        <h4 class="text-md font-bold text-white mb-2 mt-2">Masuk & Observasi Teori</h4>
+                                        <p class="text-xs text-slate-400 leading-relaxed">
+                                            Mulailah dengan melengkapi identitas diri Anda. Pelajari perbedaan fundamental antara Antropologi Fisik dan Antropologi Budaya pada tab Teori.
+                                        </p>
+                                    </div>
+                                    
+                                    <!-- Langkah 2 -->
+                                    <div class="bg-slate-850 border border-slate-800 p-5 rounded-xl relative">
+                                        <div class="absolute -top-4 -left-3 bg-emerald-500 text-slate-950 font-black w-8 h-8 rounded-lg flex items-center justify-center text-lg shadow-lg">2</div>
+                                        <h4 class="text-md font-bold text-white mb-2 mt-2">Lakukan Simulasi Komparatif</h4>
+                                        <p class="text-xs text-slate-400 leading-relaxed">
+                                            Buka tab <strong class="text-emerald-400">Simulasi</strong>. Klik objek eksplanasi (seperti Tengkorak/Gigi atau Alat Batu/Upacara). Amati parameter fisik & budaya yang tampil untuk mengisi tabel lembar kerja.
+                                        </p>
+                                    </div>
+
+                                    <!-- Langkah 3 -->
+                                    <div class="bg-slate-850 border border-slate-800 p-5 rounded-xl relative">
+                                        <div class="absolute -top-4 -left-3 bg-emerald-500 text-slate-950 font-black w-8 h-8 rounded-lg flex items-center justify-center text-lg shadow-lg">3</div>
+                                        <h4 class="text-md font-bold text-white mb-2 mt-2">Isi LKPD & Unduh</h4>
+                                        <p class="text-xs text-slate-400 leading-relaxed">
+                                            Pindah ke tab <strong class="text-emerald-400">LKPD</strong>. Jawab pertanyaan diskusi serta simpulkan perbedaan analisis. Setelah selesai, klik <strong class="text-emerald-400">Unduh Laporan Kerja</strong> untuk diserahkan ke guru.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="mt-8 bg-emerald-950/20 border border-emerald-900/40 p-4 rounded-xl flex items-start space-x-3">
+                                    <i data-lucide="alert-circle" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
+                                    <div>
+                                        <h5 class="text-sm font-bold text-emerald-300">Tips Pembelajaran Eksperimen:</h5>
+                                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                            Gunakan tombol suara di bagian kanan atas untuk menghidupkan atau mematikan efek audio. Jika Anda ingin mengulang pengisian simulasi dan LKPD dari awal, silakan gunakan tombol <strong class="text-rose-400">Reset Lab</strong> kapan saja.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="border-t border-slate-800/80 pt-4 flex justify-between items-center text-xs text-slate-500">
+                                <span>Kurikulum Merdeka - Antropologi Fase F</span>
+                                <span>Laboratorium Virtual SMAN 1 Sukasada</span>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- TAB 3: SIMULASI -->
+                    <div id="tab-simulasi" class="tab-content h-full hidden grid grid-cols-12 gap-6 overflow-hidden">
+                        
+                        <!-- Left Panel: Selector & Visual Board (7 cols) -->
+                        <div class="col-span-7 bg-slate-900/50 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between overflow-hidden">
+                            <!-- Toggle Antropologi Fisik vs Budaya -->
+                            <div class="flex bg-slate-950 p-1.5 rounded-xl border border-slate-850">
+                                <button onclick="pilihKategoriSimulasi('fisik')" id="sim-btn-fisik" 
+                                    class="flex-1 py-2 text-center text-sm font-bold rounded-lg transition-all flex items-center justify-center space-x-2 bg-sky-600 text-white shadow-md shadow-sky-950/40">
+                                    <i data-lucide="dna" class="w-4 h-4"></i>
+                                    <span>Aspek Antropologi Fisik</span>
+                                </button>
+                                <button onclick="pilihKategoriSimulasi('budaya')" id="sim-btn-budaya" 
+                                    class="flex-1 py-2 text-center text-sm font-bold rounded-lg transition-all flex items-center justify-center space-x-2 text-slate-400 hover:text-white">
+                                    <i data-lucide="users" class="w-4 h-4"></i>
+                                    <span>Aspek Antropologi Budaya</span>
+                                </button>
+                            </div>
+
+                            <!-- Interactive Object Canvas / Visual Representation -->
+                            <div class="flex-1 my-4 bg-slate-950/80 border border-slate-800/50 rounded-xl relative flex flex-col items-center justify-center p-4">
+                                <div id="simulasi-visual" class="w-full h-full flex flex-col items-center justify-center space-y-4">
+                                    <!-- Visual Content will be injected dynamically by JS -->
+                                </div>
+                            </div>
+
+                            <!-- Navigation of Items -->
+                            <div class="grid grid-cols-3 gap-3" id="object-selector-container">
+                                <!-- Dynamic Buttons injected by JS based on selected category -->
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Dynamic Analysis Output (5 cols) -->
+                        <div class="col-span-5 bg-slate-900/50 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between overflow-hidden">
+                            <div class="flex flex-col h-full justify-between">
+                                <div>
+                                    <div class="flex items-center space-x-2 mb-3">
+                                        <span class="text-xs font-bold px-2 py-0.5 rounded uppercase tracking-widest bg-slate-800 text-slate-300" id="analisis-tag">MATERI</span>
+                                        <span class="text-emerald-400 text-xs font-semibold" id="analisis-sub">Analisis Data</span>
+                                    </div>
+                                    
+                                    <h4 class="text-xl font-extrabold text-white mb-2" id="analisis-title">Pilih Objek untuk Dianalisis</h4>
+                                    
+                                    <div class="h-[230px] overflow-y-auto custom-scrollbar border border-slate-800 bg-slate-950/40 rounded-xl p-4 space-y-3" id="analisis-desc-container">
+                                        <p class="text-sm text-slate-400 italic">Silakan klik salah satu objek di sebelah kiri untuk melihat rekonstruksi visual, instrumen penelitian, serta analisis detail dari sudut pandang antropolog.</p>
+                                    </div>
+                                </div>
+
+                                <div class="bg-emerald-950/10 border border-emerald-900/30 p-3.5 rounded-xl mt-3 flex items-start space-x-2">
+                                    <i data-lucide="lightbulb" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                                    <p class="text-[11px] text-slate-400 leading-relaxed">
+                                        <strong>Tugas Siswa:</strong> Amati hasil rekonstruksi objek, lalu catat poin penting tersebut untuk mempermudah pengerjaan instrumen LKPD di tab berikutnya.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+
+                    <!-- TAB 4: LKPD -->
+                    <div id="tab-lkpd" class="tab-content h-full hidden overflow-hidden flex flex-col justify-between">
+                        <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-5 flex-1 flex flex-col justify-between overflow-hidden">
+                            <div class="flex justify-between items-center mb-3">
+                                <div>
+                                    <h3 class="text-xl font-bold text-emerald-400 flex items-center space-x-2">
+                                        <i data-lucide="file-text" class="w-5.5 h-5.5"></i>
+                                        <span>Lembar Kerja Peserta Didik (LKPD)</span>
+                                    </h3>
+                                    <p class="text-xs text-slate-400 mt-0.5">Selesaikan pertanyaan berikut berdasarkan hasil pengamatan laboratorium virtual.</p>
+                                </div>
+                                <button onclick="unduhLKPD()" class="px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold rounded-lg text-sm shadow-md transition-all flex items-center space-x-2">
+                                    <i data-lucide="download" class="w-4 h-4"></i>
+                                    <span>Unduh Hasil LKPD</span>
+                                </button>
+                            </div>
+
+                            <!-- LKPD Form Scrollable Area -->
+                            <div class="flex-1 overflow-y-auto custom-scrollbar pr-2 space-y-4">
+                                <!-- Bagian Identitas Otomatis -->
+                                <div class="grid grid-cols-3 gap-4 bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs">
+                                    <div><span class="text-slate-500">Nama Siswa:</span> <strong id="lkpd-nama" class="text-emerald-400">-</strong></div>
+                                    <div><span class="text-slate-500">Kelas:</span> <strong id="lkpd-kelas" class="text-emerald-400">-</strong></div>
+                                    <div><span class="text-slate-500">No. Absen:</span> <strong id="lkpd-absen" class="text-emerald-400">-</strong></div>
+                                </div>
+
+                                <!-- Soal 1 -->
+                                <div class="bg-slate-950/50 p-4 rounded-xl border border-slate-800 space-y-2">
+                                    <label class="block text-sm font-semibold text-slate-200">
+                                        1. Berdasarkan pengamatan visual pada <span class="text-sky-400">Aspek Antropologi Fisik</span> (Tengkorak Hominid), bagaimana ciri evolusi morfologi fisik manusia purba ke manusia modern?
+                                    </label>
+                                    <textarea id="lkpd-q1" placeholder="Tulis analisis Anda di sini..." 
+                                        class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 h-20 resize-none"></textarea>
+                                </div>
+
+                                <!-- Soal 2 -->
+                                <div class="bg-slate-950/50 p-4 rounded-xl border border-slate-800 space-y-2">
+                                    <label class="block text-sm font-semibold text-slate-200">
+                                        2. Pada <span class="text-amber-400">Aspek Antropologi Budaya</span> (misal: Alat Batu / Sarkofagus), mengapa peninggalan tersebut digolongkan sebagai objek budaya non-biologis? Jelaskan fungsinya terhadap adaptasi manusia!
+                                    </label>
+                                    <textarea id="lkpd-q2" placeholder="Tulis analisis Anda di sini..." 
+                                        class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 h-20 resize-none"></textarea>
+                                </div>
+
+                                <!-- Soal 3 -->
+                                <div class="bg-slate-950/50 p-4 rounded-xl border border-slate-800 space-y-2">
+                                    <label class="block text-sm font-semibold text-slate-200">
+                                        3. Simpulkan perbedaan fundamental cara kerja dan objek penelitian antara Antropologi Fisik dengan Antropologi Budaya!
+                                    </label>
+                                    <textarea id="lkpd-q3" placeholder="Tulis simpulan akhir Anda di sini..." 
+                                        class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 h-20 resize-none"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- TAB 5: PENGEMBANG -->
+                    <div id="tab-pengembang" class="tab-content h-full hidden overflow-hidden">
+                        <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 h-full flex flex-col justify-between overflow-y-auto custom-scrollbar">
+                            <div class="grid grid-cols-12 gap-6 items-center">
+                                
+                                <!-- Left Side: Developer Portrait Card -->
+                                <div class="col-span-5 flex flex-col items-center">
+                                    <div class="relative w-full max-w-[240px] aspect-[3/4] bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl group">
+                                        <!-- Ambient Outer Glow -->
+                                        <div class="absolute inset-0 bg-gradient-to-t from-emerald-500/10 via-transparent to-transparent opacity-60 z-10 pointer-events-none"></div>
+                                        
+                                        <!-- Profile Image Element -->
+                                        <img src="WhatsApp Image 2026-07-04 at 13.59.55.jpeg" 
+                                             alt="Trisna Suparwati" 
+                                             class="w-full h-full object-cover object-center filter saturate-[1.1] contrast-[1.05] transition-transform duration-500 group-hover:scale-105"
+                                             onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%231e293b%22/><text x=%2250%22 y=%2255%22 font-family=%22sans-serif%22 font-size=%2212%22 fill=%22%2394a3b8%22 text-anchor=%22middle%22>Trisna Suparwati</text></svg>';">
+                                        
+                                        <!-- CSS Gradient Mask (Blends background seamlessly to bottom and sides) -->
+                                        <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-slate-950 via-slate-950/80 to-transparent z-10 pointer-events-none"></div>
+                                        <div class="absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-slate-950 to-transparent z-10 pointer-events-none"></div>
+                                        <div class="absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-slate-950 to-transparent z-10 pointer-events-none"></div>
+                                    </div>
+                                    
+                                    <div class="text-center mt-3">
+                                        <h4 class="text-lg font-bold text-white tracking-tight">Trisna Suparwati</h4>
+                                        <p class="text-xs text-emerald-400 font-semibold tracking-wide">Pengembang Utama Lab Maya</p>
+                                    </div>
+                                </div>
+
+                                <!-- Right Side: Affiliation and Details -->
+                                <div class="col-span-7 space-y-4">
+                                    <div>
+                                        <span class="text-[10px] font-bold px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 uppercase tracking-widest">INSTRUKTUR & KREATOR</span>
+                                        <h3 class="text-2xl font-extrabold text-white mt-1.5">SMA Negeri 1 Sukasada</h3>
+                                        <p class="text-xs text-slate-400">Laboratorium Virtual Antropologi Kreatif - Fase F (XI)</p>
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div class="bg-slate-950/60 border border-slate-850 p-3 rounded-xl">
+                                            <h5 class="text-xs font-bold text-slate-200 flex items-center space-x-1.5">
+                                                <i data-lucide="book-open" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                                <span>Tujuan Pengembangan</span>
+                                            </h5>
+                                            <p class="text-[10px] text-slate-400 mt-1 leading-relaxed">
+                                                Sebagai media pembelajaran interaktif bagi siswa SMA Negeri 1 Sukasada kelas XI dalam mendalami konsep antropologi fisik dan budaya secara empiris serta aplikatif tanpa keterbatasan fisik laboratorium konvensional.
+                                            </p>
+                                        </div>
+
+                                        <div class="bg-slate-950/60 border border-slate-850 p-3 rounded-xl">
+                                            <h5 class="text-xs font-bold text-slate-200 flex items-center space-x-1.5">
+                                                <i data-lucide="settings" class="w-3.5 h-3.5 text-emerald-400"></i>
+                                                <span>Teknologi & Fitur</span>
+                                            </h5>
+                                            <p class="text-[10px] text-slate-400 mt-1 leading-relaxed">
+                                                Mengintegrasikan visualisasi SVG dinamis, efek umpan balik audio parametrik, manajemen identitas peserta didik yang langsung terhubung ke dokumen ekspor Lembar Kerja (LKPD), serta antarmuka adaptif 16:9 yang mulus.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex space-x-2">
+                                        <span class="bg-slate-800 text-slate-300 text-[10px] px-2.5 py-1 rounded-full border border-slate-700">Versi 1.1</span>
+                                        <span class="bg-slate-800 text-slate-300 text-[10px] px-2.5 py-1 rounded-full border border-slate-700">Web Audio API</span>
+                                        <span class="bg-slate-800 text-emerald-400 text-[10px] px-2.5 py-1 rounded-full border border-emerald-950/50">Tailwind Engine</span>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="border-t border-slate-800/80 pt-3 flex justify-between items-center text-[10px] text-slate-500">
+                                <span>Jl. Srikandi No. 59, Sambangan, Kec. Sukasada, Kab. Buleleng, Bali</span>
+                                <span>&copy; 2026 SMAN 1 Sukasada. All Rights Reserved.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ================= FOOTER / TAB BAR ================= -->
+                <footer class="bg-slate-900 border-t border-slate-800 py-3 px-6 flex justify-between items-center">
+                    <div class="flex items-center space-x-1" id="tab-navigation">
+                        <button onclick="switchTab('teori')" id="tab-btn-teori" class="px-5 py-2 rounded-xl text-sm font-bold flex items-center space-x-2 bg-emerald-600 text-white transition-all">
+                            <i data-lucide="book-open" class="w-4 h-4"></i>
+                            <span>Teori</span>
+                        </button>
+                        <button onclick="switchTab('prosedur')" id="tab-btn-prosedur" class="px-5 py-2 rounded-xl text-sm font-bold flex items-center space-x-2 text-slate-400 hover:text-slate-200 transition-all">
+                            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                            <span>Prosedur</span>
+                        </button>
+                        <button onclick="switchTab('simulasi')" id="tab-btn-simulasi" class="px-5 py-2 rounded-xl text-sm font-bold flex items-center space-x-2 text-slate-400 hover:text-slate-200 transition-all">
+                            <i data-lucide="beaker" class="w-4 h-4"></i>
+                            <span>Simulasi</span>
+                        </button>
+                        <button onclick="switchTab('lkpd')" id="tab-btn-lkpd" class="px-5 py-2 rounded-xl text-sm font-bold flex items-center space-x-2 text-slate-400 hover:text-slate-200 transition-all">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                            <span>LKPD</span>
+                        </button>
+                        <button onclick="switchTab('pengembang')" id="tab-btn-pengembang" class="px-5 py-2 rounded-xl text-sm font-bold flex items-center space-x-2 text-slate-400 hover:text-slate-200 transition-all">
+                            <i data-lucide="award" class="w-4 h-4"></i>
+                            <span>Pengembang</span>
+                        </button>
+                    </div>
+
+                    <div class="text-xs text-slate-500 font-medium">
+                        SMA Negeri 1 Sukasada &bull; Laboratorium Antropologi Digital
+                    </div>
+                </footer>
+
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Script Utama -->
+    <script>
+        // --- DATA SIMULASI ---
+        const dataSimulasi = {
+            fisik: [
+                {
+                    id: "fosil",
+                    name: "Fosil Hominid (Tengkorak)",
+                    subtitle: "Paleoantropologi • Rekonstruksi Tengkorak",
+                    tag: "FISIK - BIOLOGIS",
+                    color: "sky",
+                    svg: `
+                        <svg viewBox="0 0 200 200" class="w-40 h-40 text-sky-400 fill-current">
+                            <!-- Skull Base and Braincase -->
+                            <path d="M100 30 C50 30, 40 70, 40 100 C40 125, 50 140, 80 145 C80 155, 90 170, 100 170 C110 170, 120 155, 120 145 C150 140, 160 125, 160 100 C160 70, 150 30, 100 30 Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="3"/>
+                            <!-- Eye Sockets -->
+                            <ellipse cx="75" cy="95" rx="18" ry="14" fill="#090d16" stroke="currentColor" stroke-width="2" />
+                            <ellipse cx="125" cy="95" rx="18" ry="14" fill="#090d16" stroke="currentColor" stroke-width="2" />
+                            <!-- Nose Cavity -->
+                            <polygon points="100,105 92,125 108,125" fill="#090d16" stroke="currentColor" stroke-width="2" />
+                            <!-- Brow Ridge -->
+                            <path d="M55 80 Q100 65 145 80" fill="none" stroke="currentColor" stroke-width="3" />
+                            <!-- Jaw Teeth structure -->
+                            <path d="M82 145 C82 155, 118 155, 118 145" fill="none" stroke="currentColor" stroke-width="2" />
+                            <line x1="90" y1="145" x2="90" y2="152" stroke="currentColor" stroke-width="2" />
+                            <line x1="100" y1="145" x2="100" y2="152" stroke="currentColor" stroke-width="2" />
+                            <line x1="110" y1="145" x2="110" y2="152" stroke="currentColor" stroke-width="2" />
+                        </svg>
+                    `,
+                    desc: `
+                        <div class="space-y-3">
+                            <p class="text-xs text-slate-300">
+                                <strong>Paleoantropologi</strong> menganalisis fosil tengkorak manusia purba untuk melacak perubahan struktur otak (kapasitas kranial), bentuk rahang, dan perataan gigi (yang mencerminkan perubahan pola makan).
+                            </p>
+                            <div class="grid grid-cols-2 gap-2 text-[11px]">
+                                <div class="bg-slate-800/60 p-2 rounded border border-slate-700/50">
+                                    <span class="block text-sky-400 font-bold">Kapasitas Kranial:</span>
+                                    <span>Mengalami ekspansi masif (dari ~400cc pada Australopithecus hingga ~1400cc pada Homo sapiens).</span>
+                                </div>
+                                <div class="bg-slate-800/60 p-2 rounded border border-slate-700/50">
+                                    <span class="block text-sky-400 font-bold">Rahang (Mandibula):</span>
+                                    <span>Mengecil dan tidak lagi menonjol (prognatis), seiring kemampuan mengolah makanan matang.</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-400">
+                                *Evolusi fisik ini membuktikan proses hominisasi (menjadi manusia) berjalan seiring dengan perkembangan intelegensi biologis.
+                            </p>
+                        </div>
+                    `
+                },
+                {
+                    id: "gigi",
+                    name: "Struktur Geligi & Diet",
+                    subtitle: "Somatologi • Dental Antropologi",
+                    tag: "FISIK - ADAPTASI",
+                    color: "sky",
+                    svg: `
+                        <svg viewBox="0 0 200 200" class="w-40 h-40 text-sky-400 fill-current">
+                            <!-- Upper Jaw Arch -->
+                            <path d="M50 140 C50 60, 150 60, 150 140" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="1 1"/>
+                            <!-- Teeth representation -->
+                            <!-- Molars -->
+                            <rect x="52" y="110" width="12" height="15" rx="2" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="2"/>
+                            <rect x="136" y="110" width="12" height="15" rx="2" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="2"/>
+                            <!-- Premolars -->
+                            <rect x="62" y="85" width="10" height="12" rx="2" fill="currentColor" fill-opacity="0.5" stroke="currentColor" stroke-width="2"/>
+                            <rect x="128" y="85" width="10" height="12" rx="2" fill="currentColor" fill-opacity="0.5" stroke="currentColor" stroke-width="2"/>
+                            <!-- Canines -->
+                            <path d="M78 70 L84 55 L90 70 Z" fill="currentColor" stroke="currentColor" stroke-width="2"/>
+                            <path d="M110 70 L116 55 L122 70 Z" fill="currentColor" stroke="currentColor" stroke-width="2"/>
+                            <!-- Incisors -->
+                            <rect x="94" y="58" width="12" height="10" rx="1" fill="currentColor" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                    `,
+                    desc: `
+                        <div class="space-y-3">
+                            <p class="text-xs text-slate-300">
+                                <strong>Gigi Geligi (Dental Anthropology)</strong> memberikan petunjuk tak terbantahkan mengenai sejarah makanan (diet) purba, tingkat agresi sosial, dan adaptasi ekologi.
+                            </p>
+                            <div class="grid grid-cols-2 gap-2 text-[11px]">
+                                <div class="bg-slate-800/60 p-2 rounded border border-slate-700/50">
+                                    <span class="block text-sky-400 font-bold">Gigi Taring (Canine):</span>
+                                    <span>Taring yang menyusut mengindikasikan tingkat kompetisi antar-pejantan yang menurun dan evolusi sosial yang lebih damai.</span>
+                                </div>
+                                <div class="bg-slate-800/60 p-2 rounded border border-slate-700/50">
+                                    <span class="block text-sky-400 font-bold">Email Gigi (Enamel):</span>
+                                    <span>Tebal tipis email gigi mengindikasikan jenis makanan kasar (misal: biji keras) vs buah lunak atau daging.</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-400">
+                                *Metode Analisis: Sinar-X gigi dan analisis mikro-abrasif (keausan mikroskopis permukaan gigi).
+                            </p>
+                        </div>
+                    `
+                },
+                {
+                    id: "postur",
+                    name: "Postur & Bipedalisme",
+                    subtitle: "Biomekanika Evolusioner",
+                    tag: "FISIK - ANATOMI",
+                    color: "sky",
+                    svg: `
+                        <svg viewBox="0 0 200 200" class="w-40 h-40 text-sky-400 fill-current">
+                            <!-- Spine Curve -->
+                            <path d="M100 40 Q85 80 100 110 T90 160" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+                            <!-- Pelvis structure -->
+                            <path d="M80 150 C80 145, 120 145, 120 150 C120 165, 80 165, 80 150 Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="3" />
+                            <!-- Femur (paha) angle -->
+                            <line x1="88" y1="160" x2="100" y2="190" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="112" y1="160" x2="100" y2="190" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                            <!-- Skull base connection (Foramen Magnum) -->
+                            <circle cx="100" cy="35" r="8" fill="#090d16" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                    `,
+                    desc: `
+                        <div class="space-y-3">
+                            <p class="text-xs text-slate-300">
+                                <strong>Bipedalisme</strong> (berjalan tegak di atas dua kaki) adalah lompatan evolusioner terbesar manusia yang membedakan kita dari primata lainnya.
+                            </p>
+                            <div class="grid grid-cols-2 gap-2 text-[11px]">
+                                <div class="bg-slate-800/60 p-2 rounded border border-slate-700/50">
+                                    <span class="block text-sky-400 font-bold">Foramen Magnum:</span>
+                                    <span>Lubang sumsum tulang belakang bergeser tepat ke dasar tengkorak tengah, menunjukkan kepala berdiri tegak vertikal.</span>
+                                </div>
+                                <div class="bg-slate-850 p-2 rounded border border-slate-700/50">
+                                    <span class="block text-sky-400 font-bold">Pinggul (Pelvis):</span>
+                                    <span>Menjadi lebih pendek, melebar, dan berbentuk mangkuk untuk menopang berat organ dalam secara tegak lurus.</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-400">
+                                *Keuntungan Bipedal: Membebaskan tangan untuk memegang alat (tools), menghemat energi berjalan jauh, dan meregulasi suhu tubuh lebih efisien.
+                            </p>
+                        </div>
+                    `
+                }
+            ],
+            budaya: [
+                {
+                    id: "alat_batu",
+                    name: "Alat Batu (Artefak)",
+                    subtitle: "Arkeologi Prasejarah",
+                    tag: "BUDAYA - TEKNOLOGI",
+                    color: "amber",
+                    svg: `
+                        <svg viewBox="0 0 200 200" class="w-40 h-40 text-amber-400 fill-current">
+                            <!-- Chipped Stone Handaxe -->
+                            <path d="M100 25 C115 50, 140 100, 130 150 C125 170, 75 170, 70 150 C60 100, 85 50, 100 25 Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="3"/>
+                            <!-- Facets of the stone -->
+                            <path d="M100 25 L105 70 L130 100" fill="none" stroke="currentColor" stroke-width="2" />
+                            <path d="M100 25 L92 80 L70 120" fill="none" stroke="currentColor" stroke-width="2" />
+                            <path d="M105 70 L92 80 L100 150" fill="none" stroke="currentColor" stroke-width="2" />
+                            <path d="M70 120 L100 150 L130 100" fill="none" stroke="currentColor" stroke-width="2" />
+                        </svg>
+                    `,
+                    desc: `
+                        <div class="space-y-3">
+                            <p class="text-xs text-slate-300">
+                                <strong>Alat batu (kapak perimbas/genggam)</strong> mencerminkan lompatan budaya non-biologis. Ketika fisik manusia tidak dibekali taring tajam atau cakar pemburu, otak menciptakan peralatan budaya sebagai gantinya.
+                            </p>
+                            <div class="grid grid-cols-2 gap-2 text-[11px]">
+                                <div class="bg-slate-800/60 p-2 rounded border border-slate-700/50">
+                                    <span class="block text-amber-400 font-bold">Kebudayaan Oldowan:</span>
+                                    <span>Alat batu sederhana buatan Homo habilis untuk memecah tulang dan mengambil sumsum kaya nutrisi.</span>
+                                </div>
+                                <div class="bg-slate-800/60 p-2 rounded border border-slate-700/50">
+                                    <span class="block text-amber-400 font-bold">Kebudayaan Acheulean:</span>
+                                    <span>Kapak genggam simetris bermuka ganda (bifacial) oleh Homo erectus, menunjukkan peningkatan kognisi abstrak.</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-400">
+                                *Eksplanasi: Ini membuktikan kebudayaan ditransmisikan secara sosial melalui belajar dan meniru, bukan lewat materi genetik.
+                            </p>
+                        </div>
+                    `
+                },
+                {
+                    id: "religi",
+                    name: "Sarkofagus & Religi",
+                    subtitle: "Etnologi • Sistem Kepercayaan",
+                    tag: "BUDAYA - IDEASIONAL",
+                    color: "amber",
+                    svg: `
+                        <svg viewBox="0 0 200 200" class="w-40 h-40 text-amber-400 fill-current">
+                            <!-- Stone sarcophagus structure -->
+                            <rect x="50" y="80" width="100" height="60" rx="5" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="3"/>
+                            <!-- Lid -->
+                            <path d="M45 80 L155 80 L145 60 L55 60 Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="3"/>
+                            <!-- Megalithic carvings on body -->
+                            <circle cx="100" cy="110" r="12" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 2"/>
+                            <line x1="80" y1="110" x2="120" y2="110" stroke="currentColor" stroke-width="2" />
+                        </svg>
+                    `,
+                    desc: `
+                        <div class="space-y-3">
+                            <p class="text-xs text-slate-300">
+                                <strong>Sarkofagus (Wadah Kubur Megalitik)</strong> membuktikan lahirnya kesadaran religiusitas, penghormatan kepada leluhur, serta struktur pelapisan sosial dalam masyarakat prasejarah hingga tradisional.
+                            </p>
+                            <div class="grid grid-cols-2 gap-2 text-[11px]">
+                                <div class="bg-slate-800/60 p-2 rounded border border-slate-700/50">
+                                    <span class="block text-amber-400 font-bold">Kultus Leluhur:</span>
+                                    <span>Sistem religi awal mempercayai bahwa arwah nenek moyang tetap mengawasi dan menolong keturunannya yang masih hidup.</span>
+                                </div>
+                                <div class="bg-slate-800/60 p-2 rounded border border-slate-700/50">
+                                    <span class="block text-amber-400 font-bold">Solidaritas Sosial:</span>
+                                    <span>Pembuatan megalitik membutuhkan gotong royong massal, membuktikan adanya integrasi kepemimpinan adat yang kuat.</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-400">
+                                *Situs Terkait: Banyak ditemukan di Bali dan Sumatra Utara sebagai kekayaan kebudayaan prasejarah Nusantara.
+                            </p>
+                        </div>
+                    `
+                },
+                {
+                    id: "tradisi",
+                    name: "Sistem Kemasyarakatan",
+                    subtitle: "Struktur Sosial & Organisasi",
+                    tag: "BUDAYA - SOSIAL",
+                    color: "amber",
+                    svg: `
+                        <svg viewBox="0 0 200 200" class="w-40 h-40 text-amber-400 fill-current">
+                            <!-- Meeting Hall / Traditional Roof -->
+                            <path d="M30 110 L100 50 L170 110 Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+                            <!-- Pillars representing social pillars -->
+                            <rect x="55" y="110" width="12" height="50" fill="currentColor" stroke="currentColor" stroke-width="2"/>
+                            <rect x="94" y="110" width="12" height="50" fill="currentColor" stroke="currentColor" stroke-width="2"/>
+                            <rect x="133" y="110" width="12" height="50" fill="currentColor" stroke="currentColor" stroke-width="2"/>
+                            <!-- Ground Line -->
+                            <line x1="20" y1="160" x2="180" y2="160" stroke="currentColor" stroke-width="3" />
+                        </svg>
+                    `,
+                    desc: `
+                        <div class="space-y-3">
+                            <p class="text-xs text-slate-300">
+                                <strong>Sistem Organisasi Kemasyarakatan</strong> mencakup adat perkawinan, hukum adat, kepemimpinan (seperti Subak di Bali), yang diciptakan untuk menciptakan harmoni serta keteraturan.
+                            </p>
+                            <div class="grid grid-cols-2 gap-2 text-[11px]">
+                                <div class="bg-slate-800/60 p-2 rounded border border-slate-700/50">
+                                    <span class="block text-amber-400 font-bold">Sistem Subak:</span>
+                                    <span>Sistem irigasi tradisional Bali yang memadukan teknologi pertanian, gotong royong, dan religi Hindu (Tri Hita Karana).</span>
+                                </div>
+                                <div class="bg-slate-800/60 p-2 rounded border border-slate-700/50">
+                                    <span class="block text-amber-400 font-bold">Kekerabatan (Kinship):</span>
+                                    <span>Sistem adat dalam mengatur perkawinan dan pewarisan garis keturunan (Patrilineal / Matrilineal).</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-400">
+                                *Sifat Budaya: Superorganis, artinya kebudayaan terus bertahan melampaui rentang umur individu biologis yang menciptakannya.
+                            </p>
+                        </div>
+                    `
+                }
+            ]
+        };
+
+        // --- AUDIO / SOUND FX ENGINE ---
+        let isMuted = false;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Mengaktifkan audio context saat ada klik pertama kali
+        document.body.addEventListener('click', () => {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }, { once: true });
+
+        function playSynthSound(freq, type = 'sine', duration = 0.15) {
+            if (isMuted) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.warn("Audio Context belum diaktifkan/tidak didukung", e);
+            }
+        }
+
+        function soundSuccess() {
+            playSynthSound(523.25, 'sine', 0.1); // C5
+            setTimeout(() => playSynthSound(659.25, 'sine', 0.15), 80); // E5
+        }
+
+        function soundClick() {
+            playSynthSound(440, 'triangle', 0.08); // A4
+        }
+
+        function soundInteract() {
+            playSynthSound(880, 'sine', 0.05); // A5
+            setTimeout(() => playSynthSound(1046.50, 'sine', 0.08), 50); // C6
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            const soundIcon = document.getElementById('sound-icon');
+            if (isMuted) {
+                soundIcon.setAttribute('data-lucide', 'volume-x');
+                document.getElementById('btn-sound').classList.add('bg-rose-950/40', 'border-rose-900/30');
+            } else {
+                soundIcon.setAttribute('data-lucide', 'volume-2');
+                document.getElementById('btn-sound').classList.remove('bg-rose-950/40', 'border-rose-900/30');
+                soundClick();
+            }
+            lucide.createIcons();
+        }
+
+
+        // --- APP STATE MANAGEMENT ---
+        let currentTab = 'teori';
+        let currentSimCategory = 'fisik';
+        let selectedObject = null;
+        let siswa = {
+            nama: '',
+            kelas: '',
+            absen: ''
+        };
+
+        // Initialize App on DOM Ready
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            // Load default simulation state
+            pilihKategoriSimulasi('fisik');
+        });
+
+        // Autentikasi / Sesi Masuk Siswa
+        function masukSesi(e) {
+            e.preventDefault();
+            const nameVal = document.getElementById('input-name').value.trim();
+            const classVal = document.getElementById('input-class').value;
+            const absenVal = document.getElementById('input-absen').value;
+
+            if (!nameVal || !classVal || !absenVal) return;
+
+            siswa.nama = nameVal;
+            siswa.kelas = classVal;
+            siswa.absen = absenVal;
+
+            // Set Header Badges
+            document.getElementById('badge-name').textContent = siswa.nama;
+            document.getElementById('badge-class').textContent = siswa.kelas;
+            document.getElementById('badge-absen').textContent = `Absen: ${siswa.absen}`;
+            document.getElementById('student-badge').classList.remove('hidden');
+
+            // Set LKPD Auto Identity Labels
+            document.getElementById('lkpd-nama').textContent = siswa.nama;
+            document.getElementById('lkpd-kelas').textContent = siswa.kelas;
+            document.getElementById('lkpd-absen').textContent = siswa.absen;
+
+            // Fade out auth screen
+            document.getElementById('auth-screen').classList.add('hidden');
+            
+            soundSuccess();
+        }
+
+        // Keluar Sesi / Ganti Profil
+        function keluarSesi() {
+            if (confirm("Apakah Anda yakin ingin mengganti profil siswa? Hasil LKPD Anda saat ini tidak akan terhapus kecuali Anda menekan tombol Reset Lab.")) {
+                document.getElementById('auth-screen').classList.remove('hidden');
+                soundClick();
+            }
+        }
+
+        // Switch Tabs
+        function switchTab(tabId) {
+            soundClick();
+            
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.add('hidden'));
+
+            // Deactivate all navigation buttons
+            const navButtons = document.querySelectorAll('#tab-navigation button');
+            navButtons.forEach(btn => {
+                btn.className = "px-5 py-2 rounded-xl text-sm font-bold flex items-center space-x-2 text-slate-400 hover:text-slate-200 transition-all";
+            });
+
+            // Show current active tab content
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            // Activate current navigation button
+            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            if (tabId === 'lkpd' || tabId === 'simulasi') {
+                activeBtn.className = "px-5 py-2 rounded-xl text-sm font-bold flex items-center space-x-2 bg-emerald-600 text-white transition-all shadow-lg shadow-emerald-950/50";
+            } else {
+                activeBtn.className = "px-5 py-2 rounded-xl text-sm font-bold flex items-center space-x-2 bg-slate-800 text-slate-200 border border-slate-700 transition-all";
+            }
+
+            currentTab = tabId;
+        }
+
+        // Reset App to Default State
+        function resetApp() {
+            if (confirm("Apakah Anda yakin ingin mengatur ulang (Reset) seluruh data eksperimen lab maya ini?")) {
+                soundClick();
+                // Reset Forms & States
+                document.getElementById('auth-form').reset();
+                siswa = { nama: '', kelas: '', absen: '' };
+                document.getElementById('student-badge').classList.add('hidden');
+                
+                // Clear LKPD Inputs
+                document.getElementById('lkpd-q1').value = '';
+                document.getElementById('lkpd-q2').value = '';
+                document.getElementById('lkpd-q3').value = '';
+                
+                // Reset UI state to Teori Tab and show Login screen
+                switchTab('teori');
+                pilihKategoriSimulasi('fisik');
+                document.getElementById('auth-screen').classList.remove('hidden');
+            }
+        }
+
+        // --- SIMULASI INTERACTIVE SYSTEM ---
+        function pilihKategoriSimulasi(kat) {
+            currentSimCategory = kat;
+            soundInteract();
+
+            const btnFisik = document.getElementById('sim-btn-fisik');
+            const btnBudaya = document.getElementById('sim-btn-budaya');
+
+            if (kat === 'fisik') {
+                btnFisik.className = "flex-1 py-2 text-center text-sm font-bold rounded-lg transition-all flex items-center justify-center space-x-2 bg-sky-600 text-white shadow-md shadow-sky-950/40";
+                btnBudaya.className = "flex-1 py-2 text-center text-sm font-bold rounded-lg transition-all flex items-center justify-center space-x-2 text-slate-400 hover:text-white";
+            } else {
+                btnFisik.className = "flex-1 py-2 text-center text-sm font-bold rounded-lg transition-all flex items-center justify-center space-x-2 text-slate-400 hover:text-white";
+                btnBudaya.className = "flex-1 py-2 text-center text-sm font-bold rounded-lg transition-all flex items-center justify-center space-x-2 bg-amber-600 text-white shadow-md shadow-amber-950/40";
+            }
+
+            // Redraw selector buttons
+            renderObjectSelector();
+
+            // Auto-select first item
+            pilihObjekSimulasi(dataSimulasi[kat][0].id);
+        }
+
+        function renderObjectSelector() {
+            const container = document.getElementById('object-selector-container');
+            container.innerHTML = '';
+
+            dataSimulasi[currentSimCategory].forEach(obj => {
+                const btn = document.createElement('button');
+                btn.id = `obj-selector-${obj.id}`;
+                btn.onclick = () => pilihObjekSimulasi(obj.id);
+                
+                // Theme colors based on category
+                const isFisik = currentSimCategory === 'fisik';
+                const baseClass = "p-3 border rounded-xl text-left transition-all flex flex-col justify-between h-[85px]";
+                
+                btn.className = `${baseClass} bg-slate-900 border-slate-850 hover:border-slate-700 text-slate-300`;
+                
+                btn.innerHTML = `
+                    <span class="text-xs font-bold leading-tight line-clamp-2">${obj.name}</span>
+                    <span class="text-[10px] text-slate-500 flex items-center justify-between">
+                        <span>Detail</span>
+                        <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                    </span>
+                `;
+                container.appendChild(btn);
+            });
+            lucide.createIcons();
+        }
+
+        function pilihObjekSimulasi(objId) {
+            soundInteract();
+            const targetObj = dataSimulasi[currentSimCategory].find(o => o.id === objId);
+            if (!targetObj) return;
+
+            selectedObject = targetObj;
+
+            // Highlight selected button
+            const isFisik = currentSimCategory === 'fisik';
+            dataSimulasi[currentSimCategory].forEach(obj => {
+                const b = document.getElementById(`obj-selector-${obj.id}`);
+                if (b) {
+                    if (obj.id === objId) {
+                        b.className = `p-3 border rounded-xl text-left transition-all flex flex-col justify-between h-[85px] ${isFisik ? 'bg-sky-950/40 border-sky-500/80 text-white shadow-lg' : 'bg-amber-950/40 border-amber-500/80 text-white shadow-lg'}`;
+                    } else {
+                        b.className = "p-3 border rounded-xl text-left transition-all flex flex-col justify-between h-[85px] bg-slate-900 border-slate-850 hover:border-slate-700 text-slate-300";
+                    }
+                }
+            });
+
+            // Update Visual Canvas
+            const visualContainer = document.getElementById('simulasi-visual');
+            visualContainer.innerHTML = `
+                ${targetObj.svg}
+                <div class="text-center">
+                    <span class="text-xs tracking-widest ${isFisik ? 'text-sky-400' : 'text-amber-400'} font-extrabold uppercase">${targetObj.subtitle}</span>
+                    <h5 class="text-md font-bold text-white mt-1">${targetObj.name}</h5>
+                </div>
+            `;
+
+            // Update Dynamic Analysis Panel (Right Side)
+            document.getElementById('analisis-tag').textContent = targetObj.tag;
+            document.getElementById('analisis-tag').className = `text-xs font-bold px-2 py-0.5 rounded uppercase tracking-widest ${isFisik ? 'bg-sky-500/10 text-sky-400' : 'bg-amber-500/10 text-amber-400'}`;
+            
+            document.getElementById('analisis-title').textContent = targetObj.name;
+            document.getElementById('analisis-desc-container').innerHTML = targetObj.desc;
+        }
+
+        // --- EXPORT / DOWNLOAD LKPD ---
+        function unduhLKPD() {
+            soundSuccess();
+            
+            // Check student Identity
+            if (!siswa.nama || !siswa.kelas || !siswa.absen) {
+                alert("Identitas siswa kosong! Silakan isi data Nama, Kelas, dan No. Absen Anda terlebih dahulu di form beranda.");
+                document.getElementById('auth-screen').classList.remove('hidden');
+                return;
+            }
+
+            const q1Answer = document.getElementById('lkpd-q1').value.trim() || "(Belum dijawab)";
+            const q2Answer = document.getElementById('lkpd-q2').value.trim() || "(Belum dijawab)";
+            const q3Answer = document.getElementById('lkpd-q3').value.trim() || "(Belum dijawab)";
+
+            const timestamp = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Makassar' });
+
+            const content = `===========================================================
+     LAPORAN HASIL PRAKTIKUM LAB MAYA ANTROPOLOGI
+             SMA NEGERI 1 SUKASADA (BALI)
+===========================================================
+
+DATA PESERTA DIDIK (FASE F / XI):
+----------------------------------
+Nama Lengkap : ${siswa.nama}
+Kelas        : ${siswa.kelas}
+No. Absen    : ${siswa.absen}
+Hari / Tgl   : ${timestamp} WITA
+Status       : Selesai Mengerjakan Lab Maya
+
+-----------------------------------------------------------
+PERTANYAAN DAN JAWABAN DISKUSI (LKPD):
+-----------------------------------------------------------
+
+PERTANYAAN 1:
+Berdasarkan pengamatan visual pada Aspek Antropologi Fisik 
+(Tengkorak Hominid), bagaimana ciri evolusi morfologi fisik 
+manusia purba ke manusia modern?
+
+JAWABAN 1:
+${q1Answer}
+
+-----------------------------------------------------------
+
+PERTANYAAN 2:
+Pada Aspek Antropologi Budaya (misal: Alat Batu / Sarkofagus), 
+mengapa peninggalan tersebut digolongkan sebagai objek budaya 
+non-biologis? Jelaskan fungsinya terhadap adaptasi manusia!
+
+JAWABAN 2:
+${q2Answer}
+
+-----------------------------------------------------------
+
+PERTANYAAN 3:
+Simpulkan perbedaan fundamental cara kerja dan objek penelitian 
+antara Antropologi Fisik dengan Antropologi Budaya!
+
+JAWABAN 3:
+${q3Answer}
+
+-----------------------------------------------------------
+Lembar kerja ini sah dan dihasilkan secara otomatis melalui 
+Aplikasi Laboratorium Digital Antropologi SMAN 1 Sukasada.
+===========================================================`;
+
+            // Create Blob and trigger download
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `LKPD_Antropologi_${siswa.kelas}_Absen_${siswa.absen}_${siswa.nama.replace(/\s+/g, '_')}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
